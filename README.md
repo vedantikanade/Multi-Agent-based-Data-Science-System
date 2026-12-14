@@ -32,7 +32,9 @@ The survey has no person identifier in this Kaggle table. Exact full-row repeats
 
 The source file had 246,022 rows; nine exact full-row repeats were removed before splitting. Logistic regression won by development average precision (0.172, versus 0.055 for the majority baseline and 0.136 for random forest). On the 49,203-row hold-out, average precision was 0.167, ROC AUC 0.789, recall 0.756, precision 0.121, and accuracy 0.686. The high recall comes with 14,774 false positives; see [the full report](artifacts/report.md) and [confusion matrix](artifacts/confusion_matrix.png). These are survey classification metrics, not evidence of clinical utility.
 
-A recording has not been added yet.
+## Video explanation
+
+YouTube URL: **[add public video link here after uploading]**
 
 ## References
 
