@@ -34,7 +34,7 @@ The source file had 246,022 rows; nine exact full-row repeats were removed befor
 
 ## Video explanation
 
-YouTube URL: **[add public video link here after uploading]**
+[Watch the project walkthrough on YouTube](https://youtu.be/s4YMnZgP3C8).
 
 ## References
 
