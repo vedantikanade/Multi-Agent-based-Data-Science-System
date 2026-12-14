@@ -1,0 +1,340 @@
+{
+  "source": "https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease",
+  "data_file": "heart_2022_no_nans.csv",
+  "data_sha256": "f5eddf47d85170f2f7bc3ba523c275d705ddf22518f95d50aa33ddcfd786a94f",
+  "skill_contracts": {
+    "data_audit": {
+      "path": "skills/data-audit/SKILL.md",
+      "sha256": "01f3e416b30175b2deeebb1f7621d3b6af7137c2eb6efbdb96ab707eae5d40b1",
+      "contract": {
+        "target": "HadHeartAttack",
+        "labels": [
+          "No",
+          "Yes"
+        ],
+        "reject_missing_target": true
+      }
+    },
+    "feature_review": {
+      "path": "skills/feature-review/SKILL.md",
+      "sha256": "a4f2cda87981bd3256617f02a3e3fd6ab6e68e63e0a11c734ec77b1c6c45bf21",
+      "contract": {
+        "numeric": [
+          "BMI",
+          "SleepHours"
+        ],
+        "categorical": [
+          "AgeCategory",
+          "Sex",
+          "SmokerStatus",
+          "PhysicalActivities",
+          "HadDiabetes"
+        ],
+        "forbidden": [
+          "HadHeartAttack",
+          "HadAngina",
+          "HadStroke",
+          "ChestScan"
+        ]
+      }
+    },
+    "modeling": {
+      "path": "skills/model-and-evaluate/SKILL.md",
+      "sha256": "73414583944b9ab5532ddf584fe30f81477a744f724308c5c14fb31ee179f298",
+      "contract": {
+        "test_fraction": 0.2,
+        "cv_folds": 3,
+        "selection_metric": "average_precision",
+        "seed": 42
+      }
+    },
+    "evaluation_critic": {
+      "path": "skills/model-and-evaluate/SKILL.md",
+      "sha256": "73414583944b9ab5532ddf584fe30f81477a744f724308c5c14fb31ee179f298",
+      "contract": {
+        "test_fraction": 0.2,
+        "cv_folds": 3,
+        "selection_metric": "average_precision",
+        "seed": 42
+      }
+    }
+  },
+  "handoffs": [
+    {
+      "agent": "data_audit",
+      "decision": "go",
+      "raw_rows": 246022,
+      "analysis_rows": 246013,
+      "raw_columns": [
+        "State",
+        "Sex",
+        "GeneralHealth",
+        "PhysicalHealthDays",
+        "MentalHealthDays",
+        "LastCheckupTime",
+        "PhysicalActivities",
+        "SleepHours",
+        "RemovedTeeth",
+        "HadHeartAttack",
+        "HadAngina",
+        "HadStroke",
+        "HadAsthma",
+        "HadSkinCancer",
+        "HadCOPD",
+        "HadDepressiveDisorder",
+        "HadKidneyDisease",
+        "HadArthritis",
+        "HadDiabetes",
+        "DeafOrHardOfHearing",
+        "BlindOrVisionDifficulty",
+        "DifficultyConcentrating",
+        "DifficultyWalking",
+        "DifficultyDressingBathing",
+        "DifficultyErrands",
+        "SmokerStatus",
+        "ECigaretteUsage",
+        "ChestScan",
+        "RaceEthnicityCategory",
+        "AgeCategory",
+        "HeightInMeters",
+        "WeightInKilograms",
+        "BMI",
+        "AlcoholDrinkers",
+        "HIVTesting",
+        "FluVaxLast12",
+        "PneumoVaxEver",
+        "TetanusLast10Tdap",
+        "HighRiskLastYear",
+        "CovidPos"
+      ],
+      "target_counts": {
+        "No": 232587,
+        "Yes": 13435
+      },
+      "missing_by_selected_column": {
+        "BMI": 0,
+        "SleepHours": 0,
+        "AgeCategory": 0,
+        "Sex": 0,
+        "SmokerStatus": 0,
+        "PhysicalActivities": 0,
+        "HadDiabetes": 0,
+        "HadHeartAttack": 0
+      },
+      "exact_full_row_duplicates": 9,
+      "duplicate_policy": "Remove exact full-row repeats before splitting to prevent identical records in both sets; these could also represent distinct respondents with the same answers."
+    },
+    {
+      "agent": "feature_review",
+      "decision": "go",
+      "question": "Classify reported prior heart attack from concurrent survey responses",
+      "selected": [
+        "BMI",
+        "SleepHours",
+        "AgeCategory",
+        "Sex",
+        "SmokerStatus",
+        "PhysicalActivities",
+        "HadDiabetes"
+      ],
+      "explicitly_excluded": [
+        "ChestScan",
+        "HadAngina",
+        "HadStroke"
+      ],
+      "unreviewed_fields_excluded": [
+        "AlcoholDrinkers",
+        "BlindOrVisionDifficulty",
+        "ChestScan",
+        "CovidPos",
+        "DeafOrHardOfHearing",
+        "DifficultyConcentrating",
+        "DifficultyDressingBathing",
+        "DifficultyErrands",
+        "DifficultyWalking",
+        "ECigaretteUsage",
+        "FluVaxLast12",
+        "GeneralHealth",
+        "HIVTesting",
+        "HadAngina",
+        "HadArthritis",
+        "HadAsthma",
+        "HadCOPD",
+        "HadDepressiveDisorder",
+        "HadKidneyDisease",
+        "HadSkinCancer",
+        "HadStroke",
+        "HeightInMeters",
+        "HighRiskLastYear",
+        "LastCheckupTime",
+        "MentalHealthDays",
+        "PhysicalHealthDays",
+        "PneumoVaxEver",
+        "RaceEthnicityCategory",
+        "RemovedTeeth",
+        "State",
+        "TetanusLast10Tdap",
+        "WeightInKilograms"
+      ],
+      "limitations": "Cross-sectional associations; no prospective or causal claim."
+    },
+    {
+      "agent": "modeling",
+      "decision": "go",
+      "sampling": {
+        "raw_rows": 246022,
+        "used_rows": 246013,
+        "sample_limit": 0,
+        "stratified_before_split": false,
+        "analysis_rows": 246013
+      },
+      "split": {
+        "method": "stratified random 80%/20%",
+        "seed": 42,
+        "development_rows": 196810,
+        "holdout_rows": 49203,
+        "development_positive_rate": 0.05461,
+        "holdout_positive_rate": 0.05461
+      },
+      "cross_validation": {
+        "folds": 3,
+        "selection_metric": "average_precision",
+        "scores": {
+          "majority_baseline": {
+            "accuracy": {
+              "mean": 0.94539,
+              "std": 1e-05
+            },
+            "average_precision": {
+              "mean": 0.05461,
+              "std": 1e-05
+            },
+            "roc_auc": {
+              "mean": 0.5,
+              "std": 0.0
+            },
+            "balanced_accuracy": {
+              "mean": 0.5,
+              "std": 0.0
+            },
+            "precision": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "recall": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "f1": {
+              "mean": 0.0,
+              "std": 0.0
+            }
+          },
+          "logistic_regression": {
+            "accuracy": {
+              "mean": 0.68574,
+              "std": 0.00361
+            },
+            "average_precision": {
+              "mean": 0.17227,
+              "std": 0.00464
+            },
+            "roc_auc": {
+              "mean": 0.79101,
+              "std": 0.00068
+            },
+            "balanced_accuracy": {
+              "mean": 0.72338,
+              "std": 0.0026
+            },
+            "precision": {
+              "mean": 0.12182,
+              "std": 0.00139
+            },
+            "recall": {
+              "mean": 0.76563,
+              "std": 0.00294
+            },
+            "f1": {
+              "mean": 0.21019,
+              "std": 0.00212
+            }
+          },
+          "random_forest": {
+            "accuracy": {
+              "mean": 0.8444,
+              "std": 0.001
+            },
+            "average_precision": {
+              "mean": 0.13577,
+              "std": 0.00207
+            },
+            "roc_auc": {
+              "mean": 0.7506,
+              "std": 0.00214
+            },
+            "balanced_accuracy": {
+              "mean": 0.63051,
+              "std": 0.00394
+            },
+            "precision": {
+              "mean": 0.14843,
+              "std": 0.00206
+            },
+            "recall": {
+              "mean": 0.3904,
+              "std": 0.00887
+            },
+            "f1": {
+              "mean": 0.21508,
+              "std": 0.00342
+            }
+          }
+        }
+      },
+      "selected_model": "logistic_regression"
+    },
+    {
+      "agent": "evaluation_critic",
+      "decision": "go",
+      "checks": [
+        "disjoint row indices",
+        "allowlisted columns only",
+        "preprocessing inside pipeline",
+        "selection based on development CV",
+        "hold-out scored once"
+      ],
+      "holdout_metrics": {
+        "accuracy": 0.68642,
+        "average_precision": 0.16684,
+        "roc_auc": 0.78885,
+        "balanced_accuracy": 0.71931,
+        "precision": 0.12091,
+        "recall": 0.75623,
+        "f1": 0.20849
+      },
+      "confusion_matrix": {
+        "labels": [
+          "No",
+          "Yes"
+        ],
+        "values": [
+          [
+            31742,
+            14774
+          ],
+          [
+            655,
+            2032
+          ]
+        ]
+      },
+      "holdout_positive_rate": 0.05461
+    }
+  ],
+  "caveats": [
+    "Retrospective, self-reported outcome; not future risk or clinical diagnosis.",
+    "Complete-case Kaggle file may introduce selection bias.",
+    "Survey weights are not applied; metrics describe this sample, not population prevalence."
+  ]
+}

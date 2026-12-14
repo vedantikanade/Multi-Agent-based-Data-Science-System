@@ -1,0 +1,12 @@
+[project]
+name = "heart-survey-agent-team"
+version = "0.1.0"
+description = "Skill-guided multi-agent analysis of the 2022 BRFSS heart survey"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.2,<3", "scikit-learn>=1.5,<2", "matplotlib>=3.9,<4", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
