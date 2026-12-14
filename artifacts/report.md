@@ -41,3 +41,10 @@ The data auditor, feature reviewer, modeler, and evaluation critic all returned 
 - No respondent identifier is present, so person-level independence cannot be verified.
 - One random hold-out does not measure performance in another population or year.
 - The program was rerun during implementation to fix code and duplicate handling; no model or hyperparameter choice was made from hold-out scores.
+
+## Figures
+
+![Source class balance](class_balance.png)
+![Development model comparison](model_comparison.png)
+![Hold-out precision–recall curve](precision_recall_curve.png)
+![Hold-out confusion matrix](confusion_matrix.png)

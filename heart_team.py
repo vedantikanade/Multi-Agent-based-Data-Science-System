@@ -26,6 +26,7 @@ from sklearn.metrics import (
     confusion_matrix,
     f1_score,
     make_scorer,
+    precision_recall_curve,
     precision_score,
     recall_score,
     roc_auc_score,
@@ -210,7 +211,7 @@ class ModelingAgent:
 
 class EvaluationCriticAgent:
     def run(self, model: Pipeline, x_dev: pd.DataFrame, y_dev: pd.Series,
-            x_test: pd.DataFrame, y_test: pd.Series, report: dict) -> tuple[dict, list[list[int]]]:
+            x_test: pd.DataFrame, y_test: pd.Series, report: dict) -> tuple[dict, list[list[int]], tuple]:
         if set(x_dev.index) & set(x_test.index):
             raise ValueError("Development/hold-out row overlap")
         if list(x_dev.columns) != FEATURES or list(x_test.columns) != FEATURES:
@@ -222,6 +223,7 @@ class EvaluationCriticAgent:
         # This is the only point at which hold-out labels are used for scoring.
         probability = model.predict_proba(x_test)[:, 1]
         prediction = model.predict(x_test)
+        curve = precision_recall_curve(y_test, probability)
         matrix = confusion_matrix(y_test, prediction, labels=[0, 1])
         metrics = {
             "accuracy": accuracy_score(y_test, prediction),
@@ -240,7 +242,7 @@ class EvaluationCriticAgent:
             "holdout_metrics": {k: round(float(v), 5) for k, v in metrics.items()},
             "confusion_matrix": {"labels": ["No", "Yes"], "values": matrix.tolist()},
             "holdout_positive_rate": round(float(y_test.mean()), 5),
-        }, matrix
+        }, matrix, curve
 
 
 def run(data: Path, output: Path, sample: int = 0) -> dict:
@@ -250,7 +252,7 @@ def run(data: Path, output: Path, sample: int = 0) -> dict:
     model, x_dev, y_dev, x_test, y_test, modeling = ModelingAgent().run(x, y, sample)
     modeling["sampling"]["raw_rows"] = audit["raw_rows"]
     modeling["sampling"]["analysis_rows"] = audit["analysis_rows"]
-    evaluation, matrix = EvaluationCriticAgent().run(
+    evaluation, matrix, curve = EvaluationCriticAgent().run(
         model, x_dev, y_dev, x_test, y_test, modeling
     )
     result = {
@@ -271,6 +273,46 @@ def run(data: Path, output: Path, sample: int = 0) -> dict:
     plt.tight_layout()
     plt.savefig(output / "confusion_matrix.png", dpi=160)
     plt.close()
+
+    counts = audit["target_counts"]
+    fig, ax = plt.subplots(figsize=(6, 4))
+    bars = ax.bar(["No", "Yes"], [counts["No"], counts["Yes"]], color=["#4472a6", "#d07438"])
+    ax.bar_label(bars, labels=[f"{counts[label]:,}" for label in ("No", "Yes")], padding=3)
+    ax.set_ylim(0, max(counts.values()) * 1.12)
+    ax.set_ylabel("Respondents")
+    ax.set_title("Reported prior heart attack: source class balance")
+    fig.tight_layout()
+    fig.savefig(output / "class_balance.png", dpi=160)
+    plt.close(fig)
+
+    scores = modeling["cross_validation"]["scores"]
+    names = list(scores)
+    values = [scores[name]["average_precision"]["mean"] for name in names]
+    fig, ax = plt.subplots(figsize=(7, 4))
+    bars = ax.barh([name.replace("_", " ") for name in names], values,
+                   color=["#9299a1" if name == "majority_baseline" else
+                          "#2c8c74" if name == modeling["selected_model"] else "#4472a6"
+                          for name in names])
+    ax.bar_label(bars, fmt="%.3f", padding=3)
+    ax.set_xlim(0, max(values) * 1.25)
+    ax.set_xlabel("Average precision (higher is better)")
+    ax.set_title("Development data: 3-fold cross-validation")
+    fig.tight_layout()
+    fig.savefig(output / "model_comparison.png", dpi=160)
+    plt.close(fig)
+
+    precision, recall, _ = curve
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(recall, precision, color="#2c8c74", linewidth=2,
+            label=f"Selected model (AP {evaluation['holdout_metrics']['average_precision']:.3f})")
+    ax.axhline(evaluation["holdout_positive_rate"], color="#9299a1", linestyle="--",
+               label=f"Positive rate ({evaluation['holdout_positive_rate']:.3f})")
+    ax.set(xlabel="Recall", ylabel="Precision", xlim=(0, 1), ylim=(0, 1),
+           title="Untouched hold-out: precision–recall trade-off")
+    ax.legend(loc="upper right")
+    fig.tight_layout()
+    fig.savefig(output / "precision_recall_curve.png", dpi=160)
+    plt.close(fig)
     return result
 
 
